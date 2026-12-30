@@ -27,6 +27,8 @@ def run():
     parser.add_argument('image',type=Path)
     parser.add_argument('out',type=Path)
     parser.add_argument('--depth',type=float)
+    parser.add_argument('--sculta',type=Path,help='Local Sculta CLI for optional pouch badge')
+    parser.add_argument('--fit-photo',action='store_true')
     args=parser.parse_args(sys.argv[sys.argv.index('--')+1:])
     im=bpy.data.images.load(str(args.image.resolve()))
     w,h=im.size
@@ -38,13 +40,32 @@ def run():
     if len(x)<100 or np.ptp(y) < 20:raise ValueError('Use a larger silhouette on white')
     widths=np.array([np.any(row,axis=0).sum() for row in np.array_split(mask[y.min():y.max()+1],20)])
     params=dict(aspect_wh=float((x.max()-x.min()+1)/(y.max()-y.min()+1)),silhouette_profile_20=(widths/widths.max()).tolist())
+    if args.fit_photo and args.family in ('hoodie_jacket','field_jacket'):
+        # Measure actual outer reach, not the total occupied pixels in disjoint rows.
+        span=[]
+        for rows in np.array_split(mask[y.min():y.max()+1],20):
+            bounds=[np.ptp(np.flatnonzero(row))+1 for row in rows if row.any()]
+            span.append(float(np.median(bounds)/(y.max()-y.min()+1)) if bounds else 0.)
+        params['photo_span']=span
     if args.depth is not None:
         if not .1<=args.depth<=1:raise ValueError('depth must be 0.1 to 1')
         params['depth_to_width_ratio']=args.depth
     out=args.out.resolve()
     out.mkdir(parents=True,exist_ok=False)
-    trace=dict(tool_id='carbon_parametric',tool_version='1.1 Community 0.1.0-rc5',route=args.family,reference_sha256=hashlib.sha256(args.image.read_bytes()).hexdigest())
+    trace=dict(tool_id='carbon_parametric',tool_version='1.1 Community 0.1.0-rc6-polish',route=args.family,reference_sha256=hashlib.sha256(args.image.read_bytes()).hexdigest())
     cfg=dict(family=args.family,out_dir=str(out),params=params,rgb=np.median(a[mask,:3],axis=0).tolist(),trace=trace)
+    if args.fit_photo and args.family in ('hoodie_jacket','field_jacket'):
+        # Exclude extreme highlights and dark trim on the upper body.
+        zone=mask.copy()
+        zone[:y.min()+int(.28*np.ptp(y))]=False
+        zone[y.min()+int(.77*np.ptp(y)):]=False
+        samples=a[zone,:3]
+        if len(samples)>100:
+            cfg['rgb']=(.7*np.median(a[mask,:3],axis=0)+.3*np.median(samples,axis=0)).tolist()
+    if args.sculta:
+        if args.family!='utility_pouch':
+            parser.error('Sculta only supports utility_pouch')
+        cfg['sculta']=str(args.sculta.resolve())
     path=out/'input.json'
     path.write_text(json.dumps(cfg,indent=2),encoding='utf8')
     sys.argv=['community','--',str(path)]

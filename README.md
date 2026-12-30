@@ -2,9 +2,13 @@
 
 ![RC5 hoodie, cargo pants and Harbor backpack](docs/images/cover.png)
 
-**Experimental release 0.1.0-rc5** · Local generation in Blender · Six civilian asset families
+**Experimental RC6 polish preview** · Local generation in Blender · Six civilian asset families
 
 Turn a front silhouette into an editable 3D garment or bag. Choose the family yourself, then give Forge a single PNG. Open the BLEND to adjust seams, pockets and materials, or inspect the three levels of detail in a GLB viewer.
+
+## Optional photo input
+
+Optional CPU GrabCut handles some complex backgrounds. Reviewed upper garments use the measured sleeve envelope. Use the [photo review workflow](QUICKSTART.md) to isolate one item from a JPEG or PNG before choosing a family. You must inspect the mask and confirm it. For a small decorative plaque on a utility pouch, you can opt into the local Sculta CLI. Neither option is required for the original PNG command. All illustrations below document RC5.
 
 ## Make your first hoodie
 
@@ -14,10 +18,14 @@ Turn a front silhouette into an editable 3D garment or bag. Choose the family yo
 
 **2. Generate locally.** Install [Blender](https://www.blender.org/download/) separately. We tested 5.2.3. Extract the ZIP into a writable folder and run this command there with Blender on PATH. CPU works. Generation needs no pip packages, model weights, accounts or external services.
 
-```sh
-blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P community.py -- hoodie_jacket hoodie.png output
-```
-
+```sh
+
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P community.py -- hoodie_jacket hoodie.png output
+
+```
+
+
+
 **3. Check the side view.** Open `output/hoodie_jacket_reference.blend` and inspect sleeve fit and pocket depth. Import `output/hoodie_jacket_reference_lod0.glb` to check the detailed export. Use a fresh output folder for each run.
 
 ## Choose a family
@@ -49,10 +57,17 @@ python verify.py output
 
 [Architecture](ARCHITECTURE.md) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-## Support the project
-
-[Support NBZ via PayPal.Me](https://paypal.me/FelipeGomex) if you would like to help maintain and develop the project. Donations are voluntary. No payment is required and no benefits are promised.
-
-## License
-
-GPL-3.0-or-later. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+## Support the project
+
+
+
+[Support NBZ via PayPal.Me](https://paypal.me/FelipeGomex) if you would like to help maintain and develop the project. Donations are voluntary. No payment is required and no benefits are promised.
+
+
+
+## License
+
+
+
+GPL-3.0-or-later. See [LICENSE](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).
+

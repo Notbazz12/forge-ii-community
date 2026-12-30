@@ -4,7 +4,7 @@ import bpy, numpy as np
 from math import sin,cos,tau,exp,pi
 from mathutils import Vector
 
-def textile(mats):
+def textile(mats,photo=False):
     n=512
     y,x=np.indices((n,n),dtype=np.float32)*tau/n
     rng=np.random.default_rng(72)
@@ -47,7 +47,7 @@ def textile(mats):
         ao.location=(-260,-440)
         nt.links.new(sep.outputs[0],ao.inputs[0])
         p.inputs['Specular IOR Level'].default_value=.19 if i<6 else .45
-        p.inputs['Sheen Weight'].default_value=.16 if i<6 else 0
+        p.inputs['Sheen Weight'].default_value=(.095 if photo else .16) if i<6 else 0
         p.inputs['Sheen Tint'].default_value=tuple(.025+.095*c for c in m.diffuse_color[:3])+(1.0,)
         rgb=np.array(m.diffuse_color[:3])
         a=nt.nodes.new('ShaderNodeTexImage')

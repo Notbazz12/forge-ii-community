@@ -86,6 +86,9 @@ def build_upper_garment_v1_1(spec: dict, mats: dict, coll, variant: str = "field
     spread = max(0.16, min(0.54, (drop_deg - 16.0) / 72.0))
 
     # Torso orgánico de 14 secciones (caída natural de pecho, cintura y bajo)
+    if props.get('photo_span'):
+        reach=sorted(props['photo_span'][9:16])[3]
+        hem_hw*=max(.97,min(1.035,.92+.115*reach))
     n_t = 14
     sections = []
     for k in range(n_t):
@@ -134,6 +137,22 @@ def build_upper_garment_v1_1(spec: dict, mats: dict, coll, variant: str = "field
             (Vector((side * (shoulder_hw + 0.148 + spread * 0.46), -0.032, z_sh - 0.395)), 0.061, 0.063),
             (Vector((side * (shoulder_hw + 0.168 + spread * 0.54), -0.028, z_sh - 0.485)), 0.049, 0.051),
         ]
+        span=props.get('photo_span')
+        if span:
+            # Keep the cap and clearance around the torso, then place elbow and cuff
+            # using the measured silhouette at the corresponding image heights.
+            length=.81 if is_hoodie else .75
+            for j,band,clearance in [(2,7,.315),(3,11,.302),(4,15,.300),(5,18,.302)]:
+                center,rx,ry=s_secs[j]
+                reach=sorted(span[band-1:band+2])[1]*length*.5-rx
+                desired=max(clearance,min(abs(center.x),reach))
+                close=min(1.,max(0.,(1.32-span[band])/.45))
+                center.x=side*desired
+                center.z-=close*(.002,.006,.011,.007)[j-2]
+            # Limit abrupt direction changes around the bent elbow.
+            for j in (3,4):
+                point=s_secs[j][0]
+                point.x=.5*point.x+.25*(s_secs[j-1][0].x+s_secs[j+1][0].x)
         # Ease the sleeve cap into the shoulder and pre-bend the elbow.
         def between(i,t,dx,dy,dz,pad):
             p,a,b=s_secs[i]
@@ -150,12 +169,13 @@ def build_upper_garment_v1_1(spec: dict, mats: dict, coll, variant: str = "field
             fold_amp=0.032 * fold_mul, crease_zone=(0.40, 0.66), seed=(1.1 if side < 0 else 2.6),
         ))
         cp = s_secs[-1][0]
+        tilt=.22 if span and span[18]<1.0 else 1.
         objs.append(_build_organic_sleeve_or_leg(
             f"Jacket_Cuff_{sname}", [
-                (cp + Vector((-side*.007,0,.021)),.051,.053),
-                (cp + Vector((-side*.003,0,.009)),.052,.052),
-                (cp + Vector((side*.010,0,-.041)),.048,.049),
-                (cp + Vector((side*.014,0,-.050)),.046,.047)],
+                (cp + Vector((-side*.007*tilt,0,.021)),.051,.053),
+                (cp + Vector((-side*.003*tilt,0,.009)),.052,.052),
+                (cp + Vector((side*.010*tilt,0,-.041)),.048,.049),
+                (cp + Vector((side*.014*tilt,0,-.050)),.046,.047)],
             mats["fabric_secondary"], coll, band="fabric_secondary", piece_group="cuffs", asset_family=variant, fold_amp=0.012,
         ))
         if _acc(spec, "velcro_panel", not is_hoodie):
@@ -181,6 +201,18 @@ def build_upper_garment_v1_1(spec: dict, mats: dict, coll, variant: str = "field
                 width=0.009, thickness=0.006, mat=mats["webbing_stitched"], coll=coll,
                 piece_group="collar_or_hood", asset_family=variant,
             ))
+        if props.get("photo_span"):
+            # Low, folded hoods have a short narrow run above the shoulder line.
+            envelope=props["photo_span"]
+            narrow=next((i for i,w in enumerate(envelope[:8]) if w>.58*max(envelope)),7)
+            rise=max(.58,min(1.,narrow/5.5))
+            for ob in objs:
+                if ob.name in ("Jacket_Hood","Hood_Binding") or ob.name.startswith("Jacket_HoodCord"):
+                    for vertex in ob.data.vertices:
+                        pt=vertex.co
+                        pt.x*=1.+.18*(1.-rise)
+                        if pt.z>half_h:pt.z=half_h+(pt.z-half_h)*rise
+                    ob.data.update()
         if _acc(spec, "front_pocket", True):
             objs.append(build_soft_pouch_volume(
                 "Jacket_KangarooPocket", width=0.316, height=0.172, depth=0.025,
@@ -233,6 +265,7 @@ def build_upper_garment_v1_1(spec: dict, mats: dict, coll, variant: str = "field
             "sleeve_drop_deg": drop_deg, "drape_fold_intensity": fold_mul,
         },
     }
+
 
 
 

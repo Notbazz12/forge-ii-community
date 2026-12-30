@@ -56,6 +56,9 @@ def main():
     bpy.context.preferences.filepaths.save_version = 0
     sc = bpy.context.scene
     coll = bpy.data.collections.new("NBZ_Parametric_Asset"); sc.collection.children.link(coll)
+    if 'photo_span' in cfg['params']:
+        spec['proportions']['photo_span']=cfg['params']['photo_span']
+        cfg['trace']['fit']='bounded-sleeve-profile'
     mats = materials(cfg["rgb"])
 
     if fam in ("civil_backpack",):
@@ -69,8 +72,20 @@ def main():
     else:
         raise ValueError("Familia no soportada")
     objs = bres["objects"]
+    cfg['trace']['component']='carbon-only'
+    if fam=='utility_pouch' and cfg.get('sculta'):
+        import subprocess
+        from badge import add_badge
+        try:
+            badge,checksum=add_badge(cfg['sculta'],next(o for o in objs if o.name=='Pouch_Body'),
+                                      bres['params_used']['height_m'],coll,mats['polymer_hardware'])
+            objs.append(badge)
+            cfg['trace'].update(component='sculta-0.6.0-obj+blender-pbr',obj_sha256=checksum)
+        except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as exc:
+            cfg['trace'].update(component='carbon-fallback',reason=type(exc).__name__)
+            print('Sculta skipped, using standard pouch:',type(exc).__name__)
     from cloth import textile, finish
-    textile(mats)
+    textile(mats,photo="photo_span" in cfg["params"])
     finish(objs)
     from tailoring import seams
     seams(objs,mats,coll)
@@ -82,14 +97,21 @@ def main():
     mn = V((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
     mx = V((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
     ctr = V(((mn.x + mx.x) * 0.5, (mn.y + mx.y) * 0.5, mn.z))
+    height_scale=1.
+    if 'photo_span' in cfg['params']:
+        target=max(.65,cfg['params']['aspect_wh'])
+        height_scale=max(.96,min(1.13,(mx.x-mn.x)/max(.001,mx.z-mn.z)/target))
+        cfg['trace']['height_scale']=height_scale
     for o in objs:
         mw = o.matrix_world.copy()
         o.matrix_world.identity()
         for v in o.data.vertices:
             v.co = (mw @ v.co) - ctr
+            v.co.z *= height_scale
         o.data.update()
     bpy.context.view_layer.update()
     sz = mx - mn
+    sz.z *= height_scale
     bbox = {"size_m": [round(float(sz.x), 4), round(float(sz.y), 4), round(float(sz.z), 4)], "aspect_wh": round(float(sz.x) / max(float(sz.z), 1e-6), 4)}
 
     # Empaquetar texturas y guardar BLEND

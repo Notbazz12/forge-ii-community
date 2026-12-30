@@ -41,3 +41,8 @@
 !/tailoring.py
 !/tests.py
 !/verify.py
+!/photo.py
+!/badge.py
+!/test_photo.py
+!/RIGHTS.md
+!/isolate.py
