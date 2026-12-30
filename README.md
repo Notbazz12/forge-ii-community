@@ -2,7 +2,14 @@
 
 ![RC5 hoodie, cargo pants and Harbor backpack](docs/images/cover.png)
 
-**Experimental RC7 Volume rev2 / visual NO-GO** · Local generation in Blender · Six civilian asset families
+**Recommended download** · [RC6 Polish ZIP](https://github.com/Notbazz12/forge-ii-community/releases/download/v0.1.0-rc6/NBZ-Forge-II-RC6-polish.zip) · [RC6 quickstart](https://github.com/Notbazz12/forge-ii-community/blob/v0.1.0-rc6/QUICKSTART.md) · [RC5 archive](https://github.com/Notbazz12/forge-ii-community/releases/download/v0.1.0-rc5/NBZ-Forge-II-Community-v0.1.0-rc5.zip)
+
+> **Experimental only · RC7 Volume rev2 · Visual NO-GO**
+> The main branch contains RC7. Both open backpacks failed the full frontal cavity test. Flaps can intersect the body or obscure the lining, and the fabric still looks stiff. Use RC6 Polish for the recommended workflow.
+>
+> [Download RC7 for testing](https://github.com/Notbazz12/forge-ii-community/releases/download/v0.1.0-rc7/rev2-NO-GO.zip) · [Experimental quickstart](QUICKSTART.md) · [Report a reproducible issue](https://github.com/Notbazz12/forge-ii-community/issues)
+
+Local generation in Blender · Six civilian asset families
 
 Turn a front silhouette into an editable 3D garment or bag. Choose the family yourself, then give Forge a single PNG. Open the BLEND to adjust seams, pockets and materials, or inspect the three levels of detail in a GLB viewer.
 
