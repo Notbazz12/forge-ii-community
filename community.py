@@ -29,7 +29,10 @@ def run():
     parser.add_argument('--depth',type=float)
     parser.add_argument('--sculta',type=Path,help='Local Sculta CLI for optional pouch badge')
     parser.add_argument('--fit-photo',action='store_true')
+    from pack_review import options,evidence
+    options(parser)
     args=parser.parse_args(sys.argv[sys.argv.index('--')+1:])
+    pack=evidence(args,args.fit_photo)
     im=bpy.data.images.load(str(args.image.resolve()))
     w,h=im.size
     a=np.empty(w*h*4,np.float32)
@@ -50,6 +53,9 @@ def run():
     if args.depth is not None:
         if not .1<=args.depth<=1:raise ValueError('depth must be 0.1 to 1')
         params['depth_to_width_ratio']=args.depth
+    if pack and pack['state']=='open':
+        from pack_review import measure
+        measure(pack,args.panels,mask,a)
     out=args.out.resolve()
     out.mkdir(parents=True,exist_ok=False)
     trace=dict(tool_id='carbon_parametric',tool_version='1.1 Community 0.1.0-rc6-polish',route=args.family,reference_sha256=hashlib.sha256(args.image.read_bytes()).hexdigest())
@@ -62,6 +68,16 @@ def run():
         samples=a[zone,:3]
         if len(samples)>100:
             cfg['rgb']=(.7*np.median(a[mask,:3],axis=0)+.3*np.median(samples,axis=0)).tolist()
+    if pack:
+        if 'pocket' in pack:
+            pack['shell_rgb']=cfg['rgb']
+            pack['aspect']=w/h
+            trace['tool_version']='1.1 Community RC7 Volume'
+        cfg['pack']=pack
+        trace['pack']=pack
+        if pack['state']=='open':
+            cfg['rgb']=[v*.48 for v in pack['shell_rgb']]
+            trace['tool_version']='1.1 Community RC7 Volume'
     if args.sculta:
         if args.family!='utility_pouch':
             parser.error('Sculta only supports utility_pouch')

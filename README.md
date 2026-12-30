@@ -2,19 +2,13 @@
 
 ![RC5 hoodie, cargo pants and Harbor backpack](docs/images/cover.png)
 
-[**Download RC6 Polish ZIP**](https://github.com/Notbazz12/forge-ii-community/releases/download/v0.1.0-rc6/NBZ-Forge-II-RC6-polish.zip) · [**Download RC5 ZIP**](https://github.com/Notbazz12/forge-ii-community/releases/download/v0.1.0-rc5/NBZ-Forge-II-Community-v0.1.0-rc5.zip) · [**Quickstart**](QUICKSTART.md)
-
-**RC6 Polish prerelease** · Local generation in Blender · Six civilian asset families
+**Experimental RC7 Volume rev2 / visual NO-GO** · Local generation in Blender · Six civilian asset families
 
 Turn a front silhouette into an editable 3D garment or bag. Choose the family yourself, then give Forge a single PNG. Open the BLEND to adjust seams, pockets and materials, or inspect the three levels of detail in a GLB viewer.
 
-## RC6 Polish
+## Open or closed backpacks
 
-Run locally on CPU with Blender. Start with one front-facing item, choose its family manually and check the assisted cutout before generation. The photo workflow needs separate Python dependencies listed in the quickstart.
-
-In our hoodie test the sleeves sat closer to the torso and the hood sat lower. On the cargo reference the mask separated the door from the trousers and lower-leg alignment improved, while upper alignment regressed.
-
-Expect manual editing. Busy backgrounds can break the mask. Hidden surfaces are estimated and open backpacks are unvalidated. This is an experimental template-based tool with no universal photo reconstruction or commercial quality guarantee.
+[Review the backpack opening](QUICKSTART.md) before photo generation. Confirm a visible opening or closed shell explicitly. The local hint can abstain. Open mode requires a reviewed main compartment and a panel mask. RC7 samples representative colors and generates procedural textile maps. The legacy silhouette command is unchanged.
 
 ## Optional photo input
 

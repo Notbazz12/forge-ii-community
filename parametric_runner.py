@@ -62,6 +62,7 @@ def main():
     mats = materials(cfg["rgb"])
 
     if fam in ("civil_backpack",):
+        spec['reviewed_pack']=cfg.get('pack')
         bres = build_adaptive_backpack_v1_1(spec, mats, coll)
     elif fam == "utility_pouch":
         bres = build_adaptive_pouch_v1_1(spec, mats, coll)
@@ -73,6 +74,9 @@ def main():
         raise ValueError("Familia no soportada")
     objs = bres["objects"]
     cfg['trace']['component']='carbon-only'
+    if 'assumed' in cfg.get('pack',{}):
+        cfg['trace']['component']='carbon-volume-rc7'
+        cfg['trace']['geometry']=bres['params_used']
     if fam=='utility_pouch' and cfg.get('sculta'):
         import subprocess
         from badge import add_badge

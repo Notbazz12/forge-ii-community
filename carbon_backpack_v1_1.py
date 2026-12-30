@@ -105,6 +105,10 @@ def build_adaptive_backpack_v1_1(spec: dict, mats: dict, coll) -> dict[str, Any]
         pt.y += 0.014 * (tz - 0.5)
         return pt
 
+    review=spec.get('reviewed_pack')
+    if review and (review['state']=='open' or 'pocket' in review):
+        from open_shell import build_open
+        return build_open(review,sections,half_w,half_h,half_d,mats,coll)
     objs = []
     # Semilla derivada del aspecto para que incluso pliegues textiles sean propios de cada mochila
     seed_geo = (asp * 7.3) + (corner_r * 3.1)

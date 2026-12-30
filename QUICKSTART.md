@@ -1,3 +1,26 @@
+# Civil backpack review · RC7 experimental
+
+For a photo of one civilian backpack, select an unobstructed view. Start from the extracted folder with Blender on PATH and the separate Python environment described below. Prefer JPEG or opaque PNG. Replace REVIEW_CODE with the code printed by prepare.
+
+```sh
+python photo.py prepare bag.jpg review --grabcut
+python photo.py inspect-pack review
+```
+
+Inspect preview.png, cutout.png and the original. The optional CPU hint looks for a continuous bright return on three sides of a dark aperture. It can confuse a pocket or printed graphic with a lining. When offered, check opening-preview.png for the outline and sample dot. The hint never identifies a main compartment. If only a pocket is open or the view is unclear, obtain another view. Only use images you can adapt. Panel regions supply colors and proportions. Inspect and remove contents from the annotation where possible.
+
+For an open main compartment, draw panels.png at cutout.png resolution on opaque black. Mark the visible mouth in pure red, displaced lid in pure green and visible outer gusset in pure blue. Use one contiguous, roughly star-shaped region for each of the first two. Exclude contents from the lid. Sample exposed lining inside red using fractions from the upper left. Replace X Y with those fractions.
+
+```sh
+python photo.py generate review civil_backpack result --confirm REVIEW_CODE --pack-state open --compartment main --panels panels.png --lining X Y
+python tests.py result
+python verify.py result
+```
+
+For confirmed closed bags use --pack-state closed alone after the code. Omitted state and pocket-only evidence stop generation. Direct PNG mode remains unchanged. For a closed bag with a visible pocket supply --pocket LEFT TOP RIGHT BOTTOM in normalized cutout coordinates. Use --front LEFT TOP RIGHT BOTTOM for the front face in the same coordinate space. Use --features with one or more observed elements (handle, pair for shoulder straps, drop for a loose strap, tab for a fabric retainer). Omitting pocket preserves the legacy closed route. Do not request hidden features.
+
+Carbon uses approximate sections. Upward and right-hand covers only. The rear, wall thickness, depth, pose, seams, strap routing and hinge are estimates. These are nonfunctional art props. No photographic texture projection. Inspect all views for overlapping panels and stiff surfaces. This experiment is unsuitable for release.
+
 # Quickstart
 
 [Download public RC5 for the original PNG workflow](https://github.com/Notbazz12/forge-ii-community/releases/download/v0.1.0-rc5/NBZ-Forge-II-Community-v0.1.0-rc5.zip). Photo review and Sculta require this experimental RC6 source tree.

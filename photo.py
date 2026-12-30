@@ -107,10 +107,19 @@ def generate(a):
     for name in ('mask.png','cutout.png','preview.png'):
         if digest(a.review/name)!=data['files'][name]:
             raise ValueError('Review changed. Prepare again.')
-    cmd=[a.blender,'-b','--factory-startup','--disable-autoexec','--python-exit-code','1',
+    from pack_review import evidence
+    state=evidence(a)
+    cmd=[a.blender,'-t','3','-b','--factory-startup','--disable-autoexec','--python-exit-code','1',
          '-P',str(Path(__file__).with_name('community.py').resolve()),'--',a.family,
          str((a.review/'cutout.png').resolve()),str(a.output.resolve())]
     cmd+=['--fit-photo']
+    if state:
+        cmd+=['--pack-state',state['state']]
+        if a.features:cmd+=['--features',*a.features]
+        if a.front:cmd+=['--front',*map(str,a.front)]
+        if a.pocket:cmd+=['--pocket',*map(str,a.pocket)]
+        if state['state']=='open':
+            cmd+=['--compartment','main','--panels',str(a.panels.resolve()),'--lining',*map(str,a.lining)]
     if a.sculta:
         cmd+=['--sculta',str(a.sculta.resolve())]
     subprocess.run(cmd,check=True)
@@ -126,6 +135,10 @@ if __name__=='__main__':
     methods.add_argument('--grabcut',action='store_true')
     p.add_argument('--crop',type=int,nargs=4)
     p.set_defaults(action=prepare)
+    from opening_hint import inspect_pack
+    p=sub.add_parser('inspect-pack')
+    p.add_argument('review',type=Path)
+    p.set_defaults(action=inspect_pack)
     p=sub.add_parser('generate')
     p.add_argument('review',type=Path)
     p.add_argument('family',choices=sorted(FAMILIES))
@@ -133,6 +146,8 @@ if __name__=='__main__':
     p.add_argument('--confirm',required=True)
     p.add_argument('--blender',default='blender')
     p.add_argument('--sculta',type=Path)
+    from pack_review import options
+    options(p)
     p.set_defaults(action=generate)
     args=cli.parse_args()
     try:

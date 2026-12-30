@@ -32,3 +32,21 @@ Additional local evaluation images from Wikimedia Commons, excluded from the cod
 - [Backpack-1](https://commons.wikimedia.org/wiki/File:Backpack-1.jpg) by Wikisafar, CC BY-SA 4.0.
 - [Backpack 1 2013-08-04](https://commons.wikimedia.org/wiki/File:Backpack_1_2013-08-04.jpg) by FASTILY, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), oriented and resized.
 - [Jean jacket](https://commons.wikimedia.org/wiki/File:Jean_jacket.jpg) by NikosLikomitros, [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+
+## Local OpenPack experiment
+
+Based on RC6 Polish SHA-256 72681d45052572625bb849075fb945041fe502a5b6835d4f3df659ad6f18866a. Changes to photo.py, community.py, parametric_runner.py and carbon_backpack_v1_1.py plus open_shell.py, pack_review.py and opening_hint.py are covered by GPL-3.0-or-later. Same dependencies, no new weights. Documentation and ignore rules updated. The existing brand images are RC5 only.
+
+The local comparison uses resized, oriented and masked reference images. They are excluded from the software ZIP. Keep credits and links for any adaptations. The local comparison sheet uses [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), with source works under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) unless specified. No endorsement implied.
+
+- [Kameraryggsäck](https://commons.wikimedia.org/wiki/File:Kameraryggs%C3%A4ck.jpg) by Tommy Halvarsson.
+- [Peak Design Everyday Backpack 30 L 2](https://commons.wikimedia.org/wiki/File:Peak_Design_Everyday_Backpack_30_L_2.jpg) by Moktarama, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+- [Benro Ranger Pro 400N 2](https://commons.wikimedia.org/wiki/File:Benro_Ranger_Pro_400N_2.jpg) and [rear view](https://commons.wikimedia.org/wiki/File:Benro_Ranger_Pro_400N_2b.jpg) by Dalibor Johánek.
+- [Rucksack Lowepro DryZone 200 01 12](https://commons.wikimedia.org/wiki/File:Rucksack_Lowepro_DryZone_200_01_12.jpg) by Хрюша.
+- Additional hanging backpack by FASTILY credited above.
+
+## Fold experiment
+Derived from OpenPack aea43748dbe11ea67e4bf4b7050abb17342be346fd826d81ff147119d14e187d. Same GPL-3.0-or-later terms and dependencies. Masked lid color is photo-derived. Preserve attribution and share-alike terms for adapted assets. No evaluation images or generated models included.
+
+## RC7 Volume
+Local experimental adaptation of Fold fbe28309d29bcc90c5ab44d316e7933bcf4878643c8466201622c47e6d829c92 under GPL-3.0-or-later. Same dependencies. Procedural textile maps replace photo projection. Harbor is an existing Community drawing. No evaluation assets included.
